@@ -64,13 +64,23 @@ class UseCasesTest {
     }
 
     @Test
-    fun `settings use cases observe and update dark mode`() = runTest {
+    fun `settings use cases observe and update preferences`() = runTest {
         val repository = FakeSettingsRepository()
 
         ObserveSettingsUseCase(repository)().test {
-            assertFalse(awaitItem().darkMode)
+            val defaults = awaitItem()
+            assertFalse(defaults.darkMode)
+            assertTrue(defaults.dynamicColor)
+            assertTrue(defaults.isFirstLaunch)
+
             UpdateDarkModeUseCase(repository)(true)
             assertTrue(awaitItem().darkMode)
+
+            UpdateDynamicColorUseCase(repository)(false)
+            assertFalse(awaitItem().dynamicColor)
+
+            CompleteFirstLaunchUseCase(repository)()
+            assertFalse(awaitItem().isFirstLaunch)
             cancelAndIgnoreRemainingEvents()
         }
     }

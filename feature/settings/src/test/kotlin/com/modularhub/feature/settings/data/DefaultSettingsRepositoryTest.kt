@@ -20,6 +20,8 @@ class DefaultSettingsRepositoryTest {
             assertFalse(awaitItem().darkMode)
             repository.updateDarkMode(true)
             assertTrue(awaitItem().darkMode)
+            repository.updateDynamicColor(false)
+            assertFalse(awaitItem().dynamicColor)
             repository.completeFirstLaunch()
             assertFalse(awaitItem().isFirstLaunch)
             cancelAndIgnoreRemainingEvents()
