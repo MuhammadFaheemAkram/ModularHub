@@ -40,7 +40,12 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.common)
+    implementation(projects.core.database)
+    implementation(projects.core.datastore)
     implementation(projects.core.designsystem)
+    implementation(projects.core.network)
+    implementation(projects.domain)
     implementation(projects.feature.articles)
     implementation(projects.feature.bookmarks)
     implementation(projects.feature.home)
@@ -55,6 +60,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.kotlinx.coroutines.android)
     ksp(libs.hilt.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

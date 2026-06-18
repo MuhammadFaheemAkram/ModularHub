@@ -2,7 +2,7 @@
 
 ModularHub is a production-inspired Android architecture showcase wrapped in a deliberately small knowledge-hub app. Its purpose is to make module boundaries, dependency direction, build conventions, feature isolation, and test strategy easy to inspect without hiding them behind business complexity.
 
-> Project status: **Phase 1 complete — module foundation.** Feature data, persistence, ViewModels, and production tests are introduced incrementally in later phases.
+> Project status: **Phase 2 complete — shared infrastructure.** The data and domain layers are ready; feature ViewModels and production screens are introduced in Phases 3–5.
 
 ## Why modularization matters
 
@@ -36,19 +36,20 @@ flowchart TD
     datastore[":core:datastore"]
     testing[":core:testing"]
 
-    app --> home & articles & bookmarks & settings & design
+    app --> home & articles & bookmarks & settings
+    app --> common & network & database & datastore & domain
     home --> design
-    articles --> design
-    bookmarks --> design
-    settings --> design
+    articles --> design & common & network & database & domain
+    bookmarks --> design & database & domain
+    settings --> design & datastore & domain
     ui --> design
-    domain --> model
-
-    future["Phase 2+ infrastructure and repository wiring"]
-    future -.-> common & network & database & datastore & testing & domain
+    domain --> common & model
+    database --> model
+    datastore --> model
+    testing --> domain & model
 ```
 
-The dotted edges are planned dependencies, not hidden Phase 1 coupling. Feature modules currently depend only on the design system and Navigation Compose; no feature depends on another feature.
+Feature data implementations depend on shared infrastructure and Android-free repository contracts. No feature depends on another feature; `:app` sees their public entry points only to compose navigation and Hilt bindings.
 
 ## Architecture
 
@@ -62,14 +63,14 @@ flowchart LR
     sources --> implementations --> presentation
 ```
 
-The complete data flow is implemented over Phases 2–5. Phase 1 establishes the compile-time boundaries, Hilt composition root, Material 3 design system, navigation contracts, and placeholder feature entry points that the later layers plug into.
+Phase 2 implements this flow through repositories and use cases. The Compose screens remain placeholders until their feature phase connects immutable UI state and ViewModels.
 
 Architecture rules:
 
 - `:app` is the composition root and owns cross-feature navigation.
 - Feature modules expose navigation entry functions and never depend on one another.
 - `:domain`, `:core:model`, `:core:common`, and `:core:network` are plain Kotlin modules.
-- Repositories will hide Room, DataStore, and network implementation details.
+- Repositories hide Room, DataStore, and network implementation details.
 - UI state will be immutable and exposed through `StateFlow`.
 - Composables receive state and events; business logic belongs outside Compose.
 
@@ -105,7 +106,7 @@ Architecture rules:
 - JUnit, Turbine, test fakes, and Compose UI tests
 - Gradle version catalog, convention plugins, parallel execution, and configuration cache
 
-Room, DataStore, repository implementations, and the testing stack are roadmap items rather than pretend dependencies in the foundation phase.
+The fake API, Room database, preference DataStore, repository implementations, use cases, test fakes, and Turbine suites are active. ViewModels and Compose UI tests arrive with their owning features.
 
 ## Feature overview
 
@@ -153,15 +154,15 @@ Run connected Compose and Room instrumentation tests after those suites are adde
 ./gradlew connectedDebugAndroidTest
 ```
 
-The test strategy grows alongside each implementation phase: repository and use-case tests in Phase 2+, article presentation tests in Phase 3, Room/bookmark tests in Phase 4, and settings/DataStore tests in Phase 5.
+The current suite covers the fake API, repository mapping/delegation, domain use cases, and Flow emissions with Turbine. Article presentation tests arrive in Phase 3, Room/bookmark instrumentation tests in Phase 4, and settings/DataStore tests in Phase 5.
 
 ## Roadmap
 
 - [x] Phase 1 — module foundation, conventions, Hilt, theme, navigation shell
-- [ ] Phase 2 — network, database, DataStore, domain contracts, repositories, DI
+- [x] Phase 2 — network, database, DataStore, domain contracts, repositories, DI
 - [ ] Phase 3 — articles data flow, search, loading/error/empty states, tests
 - [ ] Phase 4 — Room bookmarks, bookmark flows, tests
 - [ ] Phase 5 — DataStore settings and persisted theme behavior
 - [ ] Phase 6 — complete open-source documentation, CI, and final cleanup
 
-See [`docs/PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) for the Phase 1 learning notes.
+Learning notes: [`PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) · [`PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md)

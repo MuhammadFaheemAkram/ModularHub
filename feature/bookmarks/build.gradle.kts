@@ -7,6 +7,10 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.database)
     implementation(projects.core.designsystem)
+    implementation(projects.domain)
     implementation(libs.androidx.navigation.compose)
+
+    testImplementation(projects.core.testing)
 }
