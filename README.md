@@ -2,7 +2,7 @@
 
 ModularHub is a production-inspired Android architecture showcase wrapped in a deliberately small knowledge-hub app. Its purpose is to make module boundaries, dependency direction, build conventions, feature isolation, and test strategy easy to inspect without hiding them behind business complexity.
 
-> Project status: **Phase 2 complete — shared infrastructure.** The data and domain layers are ready; feature ViewModels and production screens are introduced in Phases 3–5.
+> Project status: **Phase 3 complete — Articles feature.** Articles now run end to end through the fake API, Room, use cases, StateFlow, and Compose.
 
 ## Why modularization matters
 
@@ -111,7 +111,7 @@ The fake API, Room database, preference DataStore, repository implementations, u
 ## Feature overview
 
 - **Home:** welcome content, a recent-article card, and feature entry points.
-- **Articles:** placeholder search and an isolated article-details route.
+- **Articles:** API-backed Room list with search, refresh, loading/error/empty states, and article-detail navigation.
 - **Bookmarks:** empty state ready for the Room-backed implementation.
 - **Settings:** disabled theme controls ready for DataStore persistence.
 
@@ -160,9 +160,9 @@ The current suite covers the fake API, repository mapping/delegation, domain use
 
 - [x] Phase 1 — module foundation, conventions, Hilt, theme, navigation shell
 - [x] Phase 2 — network, database, DataStore, domain contracts, repositories, DI
-- [ ] Phase 3 — articles data flow, search, loading/error/empty states, tests
+- [x] Phase 3 — articles data flow, search, loading/error/empty states, tests
 - [ ] Phase 4 — Room bookmarks, bookmark flows, tests
 - [ ] Phase 5 — DataStore settings and persisted theme behavior
 - [ ] Phase 6 — complete open-source documentation, CI, and final cleanup
 
-Learning notes: [`PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) · [`PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md)
+Learning notes: [`PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) · [`PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md) · [`PHASE_3_SUMMARY.md`](docs/PHASE_3_SUMMARY.md)

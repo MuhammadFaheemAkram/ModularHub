@@ -5,7 +5,7 @@ import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import com.modularhub.feature.articles.presentation.ArticleDetailsScreen
-import com.modularhub.feature.articles.presentation.ArticlesScreen
+import com.modularhub.feature.articles.presentation.ArticlesRoute
 
 const val ARTICLES_ROUTE = "articles"
 const val ARTICLE_ID_ARGUMENT = "articleId"
@@ -15,7 +15,7 @@ fun articleDetailsRoute(articleId: String): String = "articles/$articleId"
 
 fun NavGraphBuilder.articlesScreen(onOpenArticle: (String) -> Unit) {
     composable(ARTICLES_ROUTE) {
-        ArticlesScreen(onOpenArticle = onOpenArticle)
+        ArticlesRoute(onOpenArticle = onOpenArticle)
     }
 }
 
