@@ -20,4 +20,8 @@ class DefaultBookmarksRepository(
     override suspend fun toggleBookmark(articleId: String) {
         bookmarkDao.toggleBookmark(articleId, currentTimeMillis())
     }
+
+    override suspend fun removeBookmark(articleId: String) {
+        bookmarkDao.removeBookmark(articleId)
+    }
 }

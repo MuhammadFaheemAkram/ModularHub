@@ -13,12 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.modularhub.core.designsystem.component.ModularButton
 import com.modularhub.core.designsystem.component.ModularCard
+import com.modularhub.core.designsystem.component.ModularEmptyState
+import com.modularhub.core.designsystem.component.ModularLoadingState
 import com.modularhub.core.designsystem.component.ModularTopBar
 
 @Composable
 fun ArticleDetailsScreen(
-    articleId: String,
+    uiState: ArticleDetailsUiState,
     onBack: () -> Unit,
+    onToggleBookmark: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -26,20 +29,36 @@ fun ArticleDetailsScreen(
             title = "Article details",
             navigation = { TextButton(onClick = onBack) { Text("Back") } },
         )
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text("Designing module boundaries", style = MaterialTheme.typography.headlineMedium)
-            Text("Route argument: $articleId")
-            ModularCard {
-                Text("Details are owned by the articles feature. The app only supplies navigation callbacks.")
-                ModularButton(
-                    text = "Bookmark (Phase 4)",
-                    onClick = {},
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = false,
-                )
+        when {
+            uiState.isLoading -> ModularLoadingState(
+                modifier = Modifier.fillMaxSize(),
+                message = "Loading article…",
+            )
+            uiState.article == null -> ModularEmptyState(
+                title = "Article unavailable",
+                message = "This article is no longer in the local knowledge hub.",
+                modifier = Modifier.fillMaxSize(),
+            )
+            else -> Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(uiState.article.title, style = MaterialTheme.typography.headlineMedium)
+                Text("By ${uiState.article.author} · ${uiState.article.publishedAt}")
+                Text(uiState.article.description)
+                ModularCard {
+                    ModularButton(
+                        text = when {
+                            uiState.isUpdatingBookmark -> "Updating…"
+                            uiState.isBookmarked -> "Remove bookmark"
+                            else -> "Bookmark article"
+                        },
+                        onClick = onToggleBookmark,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !uiState.isUpdatingBookmark,
+                    )
+                    uiState.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
             }
         }
     }

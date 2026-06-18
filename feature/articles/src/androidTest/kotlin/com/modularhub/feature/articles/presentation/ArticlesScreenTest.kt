@@ -81,6 +81,24 @@ class ArticlesScreenTest {
         composeRule.onNodeWithText("No matches").assertIsDisplayed()
     }
 
+    @Test
+    fun articleDetails_exposesBookmarkAction() {
+        composeRule.setContent {
+            ModularHubTheme {
+                ArticleDetailsScreen(
+                    uiState = ArticleDetailsUiState(
+                        article = article(),
+                        isLoading = false,
+                    ),
+                    onBack = {},
+                    onToggleBookmark = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Bookmark article").assertIsDisplayed()
+    }
+
     private fun setContent(
         uiState: ArticlesUiState,
         onSearchQueryChanged: (String) -> Unit = {},

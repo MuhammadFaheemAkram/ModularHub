@@ -36,7 +36,11 @@ fun ModularHubNavHost(
             },
         )
         articleDetailsScreen(onBack = navController::popBackStack)
-        bookmarksScreen()
+        bookmarksScreen(
+            onOpenArticle = { articleId ->
+                navController.navigate(articleDetailsRoute(articleId))
+            },
+        )
         settingsScreen()
     }
 }

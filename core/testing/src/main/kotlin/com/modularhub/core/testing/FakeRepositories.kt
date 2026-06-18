@@ -49,6 +49,11 @@ class FakeBookmarksRepository : BookmarksRepository {
         }
     }
 
+    override suspend fun removeBookmark(articleId: String) {
+        bookmarkedIds.value = bookmarkedIds.value - articleId
+        bookmarks.value = bookmarks.value.filterNot { it.id == articleId }
+    }
+
     fun setBookmarks(values: List<Article>) {
         bookmarks.value = values
         bookmarkedIds.value = values.mapTo(mutableSetOf()) { it.id }

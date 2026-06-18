@@ -4,7 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
-import com.modularhub.feature.articles.presentation.ArticleDetailsScreen
+import com.modularhub.feature.articles.presentation.ArticleDetailsRoute
 import com.modularhub.feature.articles.presentation.ArticlesRoute
 
 const val ARTICLES_ROUTE = "articles"
@@ -23,10 +23,7 @@ fun NavGraphBuilder.articleDetailsScreen(onBack: () -> Unit) {
     composable(
         route = ARTICLE_DETAILS_ROUTE,
         arguments = listOf(navArgument(ARTICLE_ID_ARGUMENT) { type = NavType.StringType }),
-    ) { entry ->
-        ArticleDetailsScreen(
-            articleId = entry.arguments?.getString(ARTICLE_ID_ARGUMENT).orEmpty(),
-            onBack = onBack,
-        )
+    ) {
+        ArticleDetailsRoute(onBack = onBack)
     }
 }

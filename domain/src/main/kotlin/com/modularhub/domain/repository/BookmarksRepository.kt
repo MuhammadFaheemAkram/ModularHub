@@ -9,4 +9,6 @@ interface BookmarksRepository {
     fun observeIsBookmarked(articleId: String): Flow<Boolean>
 
     suspend fun toggleBookmark(articleId: String)
+
+    suspend fun removeBookmark(articleId: String)
 }
