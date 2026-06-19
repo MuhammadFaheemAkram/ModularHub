@@ -1,168 +1,234 @@
 # ModularHub
 
-ModularHub is a production-inspired Android architecture showcase wrapped in a deliberately small knowledge-hub app. Its purpose is to make module boundaries, dependency direction, build conventions, feature isolation, and test strategy easy to inspect without hiding them behind business complexity.
+ModularHub is a production-inspired Android architecture showcase presented as a deliberately small knowledge hub. The business surface stays compact—articles, bookmarks, and appearance settings—so the module boundaries, dependency direction, state management, persistence, testing, and build design remain easy to inspect.
 
-> Project status: **Phase 4 complete — Bookmarks feature.** Articles can be bookmarked from details, observed from Room, opened, and removed from a dedicated feature.
+> **Status:** all six implementation phases are complete. The app, local tests, device tests, documentation, and Android CI workflow are in place.
 
-## Why modularization matters
+## What this project demonstrates
 
-As an Android codebase and its team grow, a single application module becomes expensive to understand, build, test, and change. ModularHub separates stable capabilities from independently owned features so that:
+- Feature-oriented multi-module architecture without feature-to-feature dependencies
+- Android-free repository contracts and use cases in `:domain`
+- MVVM with immutable UI state, `StateFlow`, and lifecycle-aware collection
+- Stateless Jetpack Compose screens backed by Hilt ViewModels
+- A Room-backed offline source of truth for articles and bookmarks
+- Preferences DataStore-backed appearance settings and app-wide theme persistence
+- Fake network behavior with delay and deterministic failure simulation
+- Shared Material 3 design-system components
+- JVM, Flow, ViewModel, Room, DataStore, and Compose UI tests
+- A version catalog, convention plugins, configuration cache, and parallel Gradle execution
+- GitHub-ready contribution guidance, issue forms, security policy, and CI
 
-- dependencies remain explicit;
-- feature code cannot casually reach into another feature;
-- Android-free models and domain logic stay reusable and fast to test;
-- shared UI has a single design-system owner;
-- Gradle can configure, compile, and cache smaller units of work;
-- each module has a narrow reason to change.
+## Features
 
-Modularization adds build configuration and boundary design work, so the project uses convention plugins and a version catalog to keep that cost visible and controlled.
-
-## Module diagram
-
-```mermaid
-flowchart TD
-    app[":app — composition root"]
-    home[":feature:home"]
-    articles[":feature:articles"]
-    bookmarks[":feature:bookmarks"]
-    settings[":feature:settings"]
-    domain[":domain — Android-free contracts"]
-    model[":core:model"]
-    design[":core:designsystem"]
-    ui[":core:ui"]
-    common[":core:common"]
-    network[":core:network"]
-    database[":core:database"]
-    datastore[":core:datastore"]
-    testing[":core:testing"]
-
-    app --> home & articles & bookmarks & settings
-    app --> common & network & database & datastore & domain
-    home --> design
-    articles --> design & common & network & database & domain
-    bookmarks --> design & database & domain
-    settings --> design & datastore & domain
-    ui --> design
-    domain --> common & model
-    database --> model
-    datastore --> model
-    testing --> domain & model
-```
-
-Feature data implementations depend on shared infrastructure and Android-free repository contracts. No feature depends on another feature; `:app` sees their public entry points only to compose navigation and Hilt bindings.
+| Feature | Architecture purpose |
+|---|---|
+| Home | Demonstrates a lightweight navigation entry feature. |
+| Articles | Exercises fake API → repository → Room → Flow → ViewModel → Compose, including search and loading/error/empty states. |
+| Article details | Observes one Room record and exposes bookmark/unbookmark intent. |
+| Bookmarks | Reactively renders and removes Room-backed saved articles. |
+| Settings | Persists dark mode and dynamic color through DataStore and updates the root app theme. |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    compose["Stateless Compose UI"] --> presentation["Presentation / StateFlow"]
-    presentation --> usecases["Domain use cases"]
-    usecases --> contracts["Repository contracts"]
-    contracts --> implementations["Data implementations"]
-    implementations --> sources["Network · Room · DataStore"]
-    sources --> implementations --> presentation
+    ui["Stateless Compose UI"] --> vm["Hilt ViewModel\nImmutable StateFlow"]
+    vm --> usecase["Domain use cases"]
+    usecase --> contract["Repository contracts"]
+    contract --> repository["Feature-owned repository implementations"]
+    repository --> sources["Fake API · Room · DataStore"]
+    sources --> repository
+    repository --> vm
 ```
 
-Phase 2 implements this flow through repositories and use cases. The Compose screens remain placeholders until their feature phase connects immutable UI state and ViewModels.
+Room is the source of truth for article and bookmark content. Network refreshes write to Room; screens observe database `Flow`s rather than network responses. Settings follow the same reactive shape with DataStore as their persisted source.
 
-Architecture rules:
+Navigation is composed only in `:app`. Each feature exports a navigation entry function and emits callbacks for destinations owned elsewhere, so feature modules never depend directly on one another.
 
-- `:app` is the composition root and owns cross-feature navigation.
-- Feature modules expose navigation entry functions and never depend on one another.
-- `:domain`, `:core:model`, `:core:common`, and `:core:network` are plain Kotlin modules.
-- Repositories hide Room, DataStore, and network implementation details.
-- UI state will be immutable and exposed through `StateFlow`.
-- Composables receive state and events; business logic belongs outside Compose.
+See [Architecture](docs/ARCHITECTURE.md) for the full data flows and design decisions.
+
+## Module graph
+
+```mermaid
+flowchart TD
+    app[":app"] --> home[":feature:home"]
+    app --> articles[":feature:articles"]
+    app --> bookmarks[":feature:bookmarks"]
+    app --> settings[":feature:settings"]
+    app --> common[":core:common"]
+    app --> database[":core:database"]
+    app --> datastore[":core:datastore"]
+    app --> design[":core:designsystem"]
+    app --> network[":core:network"]
+    app --> domain[":domain"]
+
+    home --> design
+    articles --> common & database & design & network & domain
+    bookmarks --> database & design & domain
+    settings --> datastore & design & domain
+    domain --> common & model[":core:model"]
+    database --> model
+    datastore --> model
+    ui[":core:ui"] --> design
+    testing[":core:testing"] --> domain & model
+```
+
+An arrow means “depends on.” The direct project dependency table is documented in [Dependency Graph](docs/DEPENDENCY_GRAPH.md).
 
 ## Modules
 
-| Module | Responsibility |
+| Module | Ownership |
 |---|---|
-| `:app` | Application class, Hilt setup, navigation host, app entry point |
-| `:core:common` | Shared results, dispatchers, extensions, and utilities |
-| `:core:designsystem` | Material 3 theme, typography, colors, reusable components and states |
-| `:core:ui` | Shared feature-facing UI helpers and lifecycle collection utilities |
-| `:core:network` | Fake API contracts, DTOs, and network implementations |
-| `:core:database` | Room database, entities, and DAOs |
-| `:core:datastore` | Preference DataStore implementation |
-| `:core:model` | Shared immutable models |
-| `:core:testing` | Fakes, test dispatchers, and test utilities |
-| `:domain` | Android-free repository contracts and use cases |
-| `:feature:home` | Welcome experience and feature discovery |
-| `:feature:articles` | Article list, search, states, and article details |
-| `:feature:bookmarks` | Room-backed saved articles |
-| `:feature:settings` | DataStore-backed theme and app preferences |
-| `build-logic` | Reusable Android, Compose, and Kotlin Gradle conventions |
+| `:app` | Application class, Activity, root theme state, navigation host, and Hilt composition root |
+| `:domain` | Repository interfaces and focused use cases; no Android framework dependency |
+| `:core:common` | Result types, dispatcher qualifiers, and shared coroutine contracts |
+| `:core:model` | Immutable models shared across boundaries |
+| `:core:network` | Fake API contract, DTOs, delay simulation, and optional failures |
+| `:core:database` | Room database, entities, DAOs, relations, and mappers |
+| `:core:datastore` | Preferences DataStore abstraction and implementation |
+| `:core:designsystem` | Material 3 theme, colors, typography, and reusable components/states |
+| `:core:ui` | Shared UI boundary that re-exports design-system primitives for future cross-feature UI |
+| `:core:testing` | Repository fakes, deterministic fixtures, Turbine, and main-dispatcher support |
+| `:feature:home` | Welcome and top-level feature discovery |
+| `:feature:articles` | Article data implementation, list/details presentation, state, and navigation contract |
+| `:feature:bookmarks` | Bookmark data implementation, presentation, state, and navigation contract |
+| `:feature:settings` | Settings data implementation, presentation, state, and navigation contract |
+| `build-logic` | Android library, Compose library, and Kotlin/JVM convention plugins |
+
+## Architectural rules
+
+1. Feature modules do not depend on other feature modules.
+2. `:app` owns cross-feature navigation and concrete dependency bindings.
+3. `:domain` and Kotlin core modules remain free of Android framework APIs.
+4. Repositories hide network, database, and preference details from presentation code.
+5. ViewModels expose immutable `StateFlow` UI state.
+6. Routes collect state with `collectAsStateWithLifecycle`; screens receive state and events.
+7. Composables contain rendering behavior, not business decisions.
+8. Shared versions live in the version catalog; repeated build policy lives in convention plugins.
+
+The reasoning, benefits, and tradeoffs are in [Modularization](docs/MODULARIZATION.md).
 
 ## Tech stack
 
-- Kotlin and Kotlin DSL
-- Jetpack Compose with Material 3
-- Navigation Compose
-- MVVM with immutable UI state
-- Hilt and KSP
-- Coroutines, Flow, and StateFlow
-- Room and DataStore
-- JUnit, Turbine, test fakes, and Compose UI tests
-- Gradle version catalog, convention plugins, parallel execution, and configuration cache
+- Kotlin 2.2 and Kotlin DSL
+- Jetpack Compose, Material 3, and Navigation Compose
+- MVVM, Coroutines, Flow, and StateFlow
+- Hilt with KSP
+- Room and Preferences DataStore
+- JUnit 4, Turbine, coroutine test utilities, Room tests, and Compose UI tests
+- Gradle 9.4.1, Android Gradle Plugin 9.2.1, version catalogs, and included-build convention plugins
+- GitHub Actions with Gradle caching and emulator-backed instrumentation tests
 
-The fake API, Room database, preference DataStore, repository implementations, use cases, test fakes, and Turbine suites are active. ViewModels and Compose UI tests arrive with their owning features.
+Exact dependency versions are centralized in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
-## Feature overview
+## Project layout
 
-- **Home:** welcome content, a recent-article card, and feature entry points.
-- **Articles:** API-backed Room list with search, refresh, loading/error/empty states, and article-detail navigation.
-- **Bookmarks:** reactive Room-backed saved articles with open and remove actions.
-- **Settings:** disabled theme controls ready for DataStore persistence.
+```text
+ModularHub/
+├── app/
+├── build-logic/
+├── core/
+│   ├── common/
+│   ├── database/
+│   ├── datastore/
+│   ├── designsystem/
+│   ├── model/
+│   ├── network/
+│   ├── testing/
+│   └── ui/
+├── domain/
+├── feature/
+│   ├── articles/
+│   ├── bookmarks/
+│   ├── home/
+│   └── settings/
+├── docs/
+└── .github/
+```
 
-The shell is navigable now; production state and data behavior arrive in their dedicated phases.
+## Getting started
 
-## Dependency management
+Prerequisites:
 
-Dependency and plugin versions live in `gradle/libs.versions.toml`. Repeated build policy lives in the included `build-logic` build:
+- Android Studio with Android SDK 36.1 installed
+- JDK 21; the project pins its Gradle daemon toolchain to Java 21
+- An emulator or device on Android 7.0 / API 24 or newer for running the app
 
-- `modularhub.android.library`
-- `modularhub.android.library.compose`
-- `modularhub.kotlin.library`
-
-This keeps SDK levels, Java compatibility, Compose setup, and common dependencies consistent without a large root build script.
-
-## How to run
-
-1. Open the repository in the latest stable Android Studio.
-2. Use Android SDK 36.1 and JDK 17 or newer.
-3. Let Gradle sync the version-catalog dependencies.
-4. Run the `app` configuration on an emulator or device running Android 7.0 (API 24) or newer.
-
-Command-line build:
+Open the repository in Android Studio and run the `app` configuration, or build from the command line:
 
 ```bash
 ./gradlew :app:assembleDebug
 ```
 
+Install the resulting debug build through Android Studio or with ADB:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Testing
 
-Run local unit tests across the project:
+Run every local JVM unit test:
 
 ```bash
 ./gradlew test
 ```
 
-Run connected Compose and Room instrumentation tests after those suites are added:
+Run static analysis and build the app:
 
 ```bash
-./gradlew connectedDebugAndroidTest
+./gradlew :app:lintDebug :app:assembleDebug
 ```
 
-The current suite covers the fake API, repository mapping/delegation, domain use cases, and Flow emissions with Turbine. Article presentation tests arrive in Phase 3, Room/bookmark instrumentation tests in Phase 4, and settings/DataStore tests in Phase 5.
+With an emulator or device connected, run every module that owns instrumentation or Compose tests:
 
-## Roadmap
+```bash
+./gradlew \
+  :core:database:connectedDebugAndroidTest \
+  :core:datastore:connectedDebugAndroidTest \
+  :feature:articles:connectedDebugAndroidTest \
+  :feature:bookmarks:connectedDebugAndroidTest \
+  :feature:settings:connectedDebugAndroidTest
+```
 
-- [x] Phase 1 — module foundation, conventions, Hilt, theme, navigation shell
-- [x] Phase 2 — network, database, DataStore, domain contracts, repositories, DI
-- [x] Phase 3 — articles data flow, search, loading/error/empty states, tests
-- [x] Phase 4 — Room bookmarks, bookmark flows, tests
-- [ ] Phase 5 — DataStore settings and persisted theme behavior
-- [ ] Phase 6 — complete open-source documentation, CI, and final cleanup
+The test suite covers fake network behavior, repository mapping and delegation, use cases, Flow emissions with Turbine, ViewModel state, Room relations and bookmark operations, DataStore persistence, and Compose rendering/actions. See [Testing](docs/TESTING.md) for the matrix and focused commands.
 
-Learning notes: [`PHASE_1_SUMMARY.md`](docs/PHASE_1_SUMMARY.md) · [`PHASE_2_SUMMARY.md`](docs/PHASE_2_SUMMARY.md) · [`PHASE_3_SUMMARY.md`](docs/PHASE_3_SUMMARY.md) · [`PHASE_4_SUMMARY.md`](docs/PHASE_4_SUMMARY.md)
+## Continuous integration
+
+The [Android CI workflow](.github/workflows/android-ci.yml) runs on pushes to `main`, pull requests, and manual dispatches. It has two jobs:
+
+1. Repository-wide unit tests, app lint, and debug assembly on Ubuntu.
+2. Connected tests for the five modules that own instrumentation suites on a hardware-accelerated Android emulator.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Modularization](docs/MODULARIZATION.md)
+- [Testing](docs/TESTING.md)
+- [Dependency graph](docs/DEPENDENCY_GRAPH.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Phase 1 summary](docs/PHASE_1_SUMMARY.md)
+- [Phase 2 summary](docs/PHASE_2_SUMMARY.md)
+- [Phase 3 summary](docs/PHASE_3_SUMMARY.md)
+- [Phase 4 summary](docs/PHASE_4_SUMMARY.md)
+- [Phase 5 summary](docs/PHASE_5_SUMMARY.md)
+- [Phase 6 summary](docs/PHASE_6_SUMMARY.md)
+
+## Roadmap status
+
+- [x] Phase 1 — module foundation and build conventions
+- [x] Phase 2 — shared infrastructure, domain contracts, and dependency injection
+- [x] Phase 3 — Articles feature and presentation tests
+- [x] Phase 4 — Room-backed bookmarks and tests
+- [x] Phase 5 — DataStore-backed settings and persisted theme
+- [x] Phase 6 — documentation, CI, open-source files, and final cleanup
+
+Future ideas are deliberately kept outside the finished showcase scope; see [Roadmap](docs/ROADMAP.md).
+
+## Contributing and security
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request. Please report vulnerabilities privately according to [SECURITY.md](SECURITY.md).
+
+## License
+
+ModularHub is available under the [Apache License 2.0](LICENSE).

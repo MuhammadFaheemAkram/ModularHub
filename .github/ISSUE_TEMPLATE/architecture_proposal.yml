@@ -1,0 +1,41 @@
+name: Architecture proposal
+description: Propose an architectural, module, testing, or build improvement.
+title: "[Architecture]: "
+labels: [architecture]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the concrete ownership, dependency, testability, maintenance, or build issue.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Explain module/API changes and the intended dependency direction.
+    validations:
+      required: true
+  - type: textarea
+    id: graph
+    attributes:
+      label: Dependency graph impact
+      description: List new/removed project edges and confirm feature isolation remains intact.
+      placeholder: ":feature:x -> :domain (new); no feature-to-feature edge"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and tradeoffs
+      description: What simpler options were considered, and why is this boundary justified?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+      description: Describe tests, build measurements, or documentation updates that will prove the change.
+    validations:
+      required: true

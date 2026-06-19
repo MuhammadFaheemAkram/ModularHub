@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible problem in ModularHub.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve ModularHub. Do not disclose security vulnerabilities here; use the security policy instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem
+      description: What happened, and what did you expect instead?
+      placeholder: Describe the observed and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include commit, Android version/API, device/emulator, Android Studio, and JDK when relevant.
+      placeholder: main@abc123, API 35 Pixel emulator, Android Studio ..., JDK 21
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove credentials and personal information before attaching output.
+      render: shell
+  - type: dropdown
+    id: module
+    attributes:
+      label: Affected area
+      options:
+        - App/navigation
+        - Articles
+        - Bookmarks
+        - Settings/theme
+        - Core infrastructure
+        - Build/CI
+        - Documentation
+        - Unsure
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: This report does not contain a security vulnerability or secret.
+          required: true
